@@ -1,15 +1,3 @@
-import subprocess
-from pathlib import Path
-
-<<<<<<< Updated upstream
-class Main:
-
-    def __init__(self):
-        self.installer = installer or ToolInstaller()
-        self.tools = dict[str, Path] = {}
-        self.repository = None
-        self.commit_range: tuple[str, str] | None = None
-=======
 from git.exc import GitCommandError
 from rich.console import Console
 
@@ -24,15 +12,10 @@ class Main:
         self.tools: dict[str, Path] = {}
         self.repository: Path | None = None
         self.commit_range: tuple[str | None, str | None] = (None, None)
->>>>>>> Stashed changes
 
     def run(self) -> None:
         try:
             self.install_tools()
-<<<<<<< Updated upstream
-        except Exception as e:
-            print(e)
-=======
             self.select_repository()
         except KeyboardInterrupt:
             self.console.print("\n[yellow]Cancelled.[/]")
@@ -48,7 +31,5 @@ class Main:
         self.repository, *range_ = RepositoryPrompt(self.console).ask()
         self.commit_range = tuple(range_)
 
-
 def main() -> None:
     Main().run()
->>>>>>> Stashed changes

@@ -1,0 +1,30 @@
+{
+  "java_min_version": 17,
+  "tools": {
+    "ck": {
+      "version": "0.7.0",
+      "url": "https://repo1.maven.org/maven2/com/github/mauricioaniche/ck/{version}/ck-{version}-jar-with-dependencies.jar",
+      "sha256": "2ddfdc275b6b59c2033e03253c4fec511c338fe494a10b70f651bc039a72c74d",
+      "type": "jar",
+      "jar": "ck-{version}-jar-with-dependencies.jar",
+      "name": "CK"
+    },
+    "rminer": {
+      "version": "3.0.10",
+      "url": "https://github.com/tsantalis/RefactoringMiner/releases/download/{version}/RefactoringMiner-{version}.zip",
+      "sha256": "40ab8b6d12ce6c92f278f929afe1e10fb001267c1ff7de09a421e1fe90286375",
+      "type": "zip",
+      "classpath": "RefactoringMiner-{version}/lib/*",
+      "main_class": "org.refactoringminer.RefactoringMiner",
+      "name": "RefactoringMiner"
+    },
+    "spotbugs": {
+      "version": "4.8.6",
+      "url": "https://github.com/spotbugs/spotbugs/releases/download/{version}/spotbugs-{version}.tgz",
+      "sha256": "b9d4d25e53cd4202b2dc19c549c0ff54f8a72fc76a71a8c40dee94422c67ebea",
+      "type": "tgz",
+      "jar": "spotbugs-{version}/lib/spotbugs.jar",
+      "name": "SpotBugs"
+    }
+  }
+}
