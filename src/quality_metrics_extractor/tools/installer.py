@@ -1,18 +1,29 @@
-from pathlib import Path
-import json
-import urllib.request
 import hashlib
+import json
+import re
 import shutil
-from rich import print
+import subprocess
+import urllib.request
+from pathlib import Path
+
 from rich.console import Console
 
-PACKAGE_DIR = Path(__file__).resolve().parents[1]
-ROOT_DIR = Path(__file__).resolve().parents[3]
+from quality_metrics_extractor.config import PACKAGE_DIR, TOOLS_DIR
+
 CONFIG = json.loads((PACKAGE_DIR / "tools.json").read_text())
-TOOLS_DIR = ROOT_DIR / ".tools"
+
 
 class ToolInstaller:
+
+    def __init__(self, console: Console) -> None:
+        self.console = console
+
     def ensure_all(self) -> dict[str, Path]:
+        """Checks Java and installs the missing tools.
+
+            Returns:
+                dict with the tool name and its jar/classpath path"""
+        self.check_java()
         paths = {}
         for name, tool in CONFIG["tools"].items():
             folder = TOOLS_DIR / name / tool["version"]
@@ -22,20 +33,41 @@ class ToolInstaller:
             paths[name] = path
         return paths
 
-    def install(self, tool: dict, folder: Path) -> None:
-        print(f"[bold cyan]Installing {tool["name"]} {tool["version"]}[/]")
-        url = tool["url"].format(**tool)
-        file = folder/url.rsplit("/", 1)[-1]
-        folder.mkdir(parents=True, exist_ok=True)
-        console = Console()
-        with console.status(f"Downloading {tool['name']}..."):
-            urllib.request.urlretrieve(url, file)
+    def check_java(self) -> None:
+        """Checks if Java is installed with at least the version in tools.json"""
+        min_version = CONFIG["java_min_version"]
+        try:
+            result = subprocess.run(["java", "-version"], capture_output=True, text=True)
+        except FileNotFoundError as err:
+            raise RuntimeError(f"Java {min_version}+ not found in PATH.") from err
 
-        if hashlib.sha256(file.read_bytes()).hexdigest() != tool["sha256"]:
-            file.unlink()
-            raise RuntimeError(f"[bold red]✗ Checksum verification failed: {file.name}[/]")
+        match = re.search(r'version "(\d+)(?:\.(\d+))?', result.stderr)
+        if not match:
+            raise RuntimeError("Could not detect the Java version.")
+
+        major = int(match.group(1))
+        if major == 1 and match.group(2):  # old format, e.g. "1.8.0"
+            major = int(match.group(2))
+        if major < min_version:
+            raise RuntimeError(f"Java {min_version}+ is required (found {major}).")
+
+    def install(self, tool: dict, folder: Path) -> None:
+        """Installs the tools for metric extraction"""
+        self.console.print(f"[bold cyan]Installing {tool['name']} {tool['version']}[/]")
+        url = tool["url"].format(**tool)
+        file = folder / url.rsplit("/", 1)[-1]
+        partial = file.with_name(file.name + ".part")
+        folder.mkdir(parents=True, exist_ok=True)
+
+        with self.console.status(f"Downloading {tool['name']}..."):
+            urllib.request.urlretrieve(url, partial)
+
+        if hashlib.sha256(partial.read_bytes()).hexdigest() != tool["sha256"]:
+            partial.unlink()
+            raise RuntimeError(f"Checksum verification failed: {file.name}")
+        partial.rename(file)
 
         if tool["type"] != "jar":
             shutil.unpack_archive(file, folder)
             file.unlink()
-        print(f"[green]✓  {tool['name']} succefully installed[/]")
+        self.console.print(f"[green]✓[/] {tool['name']} successfully installed")
