@@ -106,12 +106,14 @@ name = "quality-metrics-extractor"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "gitpython" },
     { name = "pydriller" },
     { name = "rich" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "gitpython", specifier = ">=3.2.1" },
     { name = "pydriller", specifier = ">=2.12" },
     { name = "rich", specifier = ">=15.0.0" },
 ]
