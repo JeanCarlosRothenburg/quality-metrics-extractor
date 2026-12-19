@@ -9,6 +9,7 @@ from pathlib import Path
 from rich.console import Console
 
 from quality_metrics_extractor.config import PACKAGE_DIR, TOOLS_DIR
+from quality_metrics_extractor.ui.progress import download_progress
 
 CONFIG = json.loads((PACKAGE_DIR / "tools.json").read_text())
 
@@ -59,8 +60,13 @@ class ToolInstaller:
         partial = file.with_name(file.name + ".part")
         folder.mkdir(parents=True, exist_ok=True)
 
-        with self.console.status(f"Downloading {tool['name']}..."):
-            urllib.request.urlretrieve(url, partial)
+        with download_progress(self.console) as progress:
+            task = progress.add_task(f"Downloading {tool['name']}", total=None)
+            urllib.request.urlretrieve(
+                url, partial,
+                reporthook=lambda b, bs, total: progress.update(
+                task, total=total if total > 0 else None, completed=b * bs),
+            )
 
         if hashlib.sha256(partial.read_bytes()).hexdigest() != tool["sha256"]:
             partial.unlink()
