@@ -55,12 +55,13 @@ class RepositoryPrompt:
 
         if local_path.exists():
             with self.console.status("Updating repository..."):
-                subprocess.run(
-                    ["git", "-C", str(local_path), "fetch", "--all", "--tags"],
-                    capture_output=True,
-                    text=True,
-                    check=True,
-                )
+                for args in (["fetch", "--all", "--tags"], ["checkout", "--quiet", "--detach", "origin/HEAD"]):
+                    subprocess.run(
+                        ["git", "-C", str(local_path), *args],
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                    )
             self.console.print("[green]✓[/] Repository updated.")
         else:
             REPOSITORY_DIR.mkdir(parents=True, exist_ok=True)

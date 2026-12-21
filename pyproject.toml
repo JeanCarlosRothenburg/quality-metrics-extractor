@@ -8,6 +8,8 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
     "pydriller>=2.12",
     "rich>=15.0.0",
 ]
