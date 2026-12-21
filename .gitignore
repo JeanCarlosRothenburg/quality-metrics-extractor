@@ -9,3 +9,6 @@ wheels/
 # Virtual environments
 .venv
 .qme/
+
+# VS Code files
+.vscode/
