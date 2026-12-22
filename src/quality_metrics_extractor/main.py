@@ -4,6 +4,7 @@ import subprocess
 from git.exc import GitCommandError
 from rich.console import Console
 
+from quality_metrics_extractor.analysis.pipeline import AnalysisPipeline
 from quality_metrics_extractor.repository.repository import RepositoryPrompt
 from quality_metrics_extractor.tools.installer import ToolInstaller
 
@@ -20,6 +21,7 @@ class Main:
         try:
             self.install_tools()
             self.select_repository()
+            self.analyze()
         except KeyboardInterrupt:
             self.console.print("\n[yellow]Cancelled.[/]")
         except (RuntimeError, OSError, subprocess.CalledProcessError, GitCommandError) as e:
@@ -33,6 +35,10 @@ class Main:
         """Asks for the repository and the commit range to analyze"""
         self.repository, *range_ = RepositoryPrompt(self.console).ask()
         self.commit_range = tuple(range_)
+
+    def analyze(self) -> Path | None:
+        """Runs the analysis pipeline on the selected repository and commit range"""
+        return AnalysisPipeline(self.console, self.tools, self.repository, *self.commit_range).run()
 
 def main() -> None:
     Main().run()

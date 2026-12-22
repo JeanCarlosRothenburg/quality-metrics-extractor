@@ -55,6 +55,21 @@ class RepositoryPrompt:
         name = url.rsplit("/", 1)[-1].rsplit(":", 1)[-1].removesuffix(".git")
         local_path = REPOSITORY_DIR / name
 
+        if local_path.exists():
+            with self.console.status("Updating repository..."):
+                for args in (["fetch", "--all", "--tags"], ["checkout", "--quiet", "--detach", "origin/HEAD"]):
+                    subprocess.run(
+                        ["git", "-C", str(local_path), *args],
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                    )
+            self.console.print("[green]✓[/] Repository updated.")
+        else:
+            REPOSITORY_DIR.mkdir(parents=True, exist_ok=True)
+            with self.console.status("Cloning repository..."):
+                next(Repository(url, clone_repo_to=str(REPOSITORY_DIR)).traverse_commits(), None)
+            self.console.print("[green]✓[/] Repository cloned.")
         with git_progress(self.console) as progress:
             task = progress.add_task("Connecting", total=None)
             if local_path.exists():
