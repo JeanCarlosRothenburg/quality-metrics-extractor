@@ -1,11 +1,13 @@
 import subprocess
 from pathlib import Path
 
+from git import Repo
 from pydriller import Repository
 from rich.console import Console
 from rich.prompt import Confirm, Prompt
 
 from quality_metrics_extractor.config import REPOSITORY_DIR
+from quality_metrics_extractor.ui.progress import GitProgress, git_progress
 
 from .validator import RepositoryValidator
 
@@ -68,6 +70,16 @@ class RepositoryPrompt:
             with self.console.status("Cloning repository..."):
                 next(Repository(url, clone_repo_to=str(REPOSITORY_DIR)).traverse_commits(), None)
             self.console.print("[green]✓[/] Repository cloned.")
+        with git_progress(self.console) as progress:
+            task = progress.add_task("Connecting", total=None)
+            if local_path.exists():
+                Repo(local_path).remotes.origin.fetch(tags=True, progress=GitProgress(progress, task))
+                message = "Repository updated."
+            else:
+                REPOSITORY_DIR.mkdir(parents=True, exist_ok=True)
+                Repo.clone_from(url, local_path, progress=GitProgress(progress, task))
+                message = "Repository cloned."
+                self.console.print(f"[green]✓[/] {message}")
 
         return local_path
 
