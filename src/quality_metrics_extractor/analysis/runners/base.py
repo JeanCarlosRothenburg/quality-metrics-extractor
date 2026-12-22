@@ -12,4 +12,4 @@ class ToolRunner:
         try:
             return subprocess.run(args, cwd=cwd, capture_output=True, text=True, check=True)
         except subprocess.CalledProcessError as err:
-            raise ToolExecutionError(self.name, err.returncode, err.stderr) from err
+            raise ToolExecutionError(self.name, err.returncode, err.stderr.strip() or err.stdout) from err

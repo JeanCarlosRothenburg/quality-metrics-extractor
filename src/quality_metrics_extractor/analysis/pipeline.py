@@ -53,7 +53,8 @@ class AnalysisPipeline:
             self._run_rminer(commits)
         finally:
             path = self._save(len(commits))
-        self.console.print(f"[green]✓[/] Analysis finished! {len(commits)} commits analyzed")
+        if path:
+            self.console.print(f"[green]✓[/] Analysis finished! {len(commits)} commits analyzed")
         return path
 
     def _analyze_commits(self, commits: list[Commit]) -> None:
@@ -93,9 +94,9 @@ class AnalysisPipeline:
             refactorings = self.rminer_parser.parse(output_file, dates)
             self.dataset.add(refactorings)
             self.console.print(f"[dim]{len(refactorings)} refactorings found[/]")
+            self.console.print("[green]✓[/] RefactoringMiner finished")
         except (ToolExecutionError, OSError, json.JSONDecodeError) as err:
             self.console.print(f"[yellow]![/] RefactoringMiner skipped: {err}")
-        self.console.print("[green]✓[/] RefactoringMiner finished")
 
     def _save(self, total: int) -> Path | None:
         path = self.dataset.save(self.results_path / "dataset.parquet")
